@@ -1,12 +1,12 @@
 # Tempo 交易岗限时心算练习
 
-[English](../README.md) · [20种题型](drill-guide.md) · [下载 ZIP](https://github.com/Lamotrigine46/tempo-trading-oa/archive/refs/heads/main.zip)
+[**在线练习**](https://lamotrigine46.github.io/tempo-trading-oa/) · [离线版 ZIP](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.0.0.zip) · [20 种题型详解](drill-guide.md) · [English](../README.md)
 
 准备交易岗在线测评（Trading OA）时，做对一道题和在限时内做对，往往差在一两个计算步骤。Tempo 用英文出题，逐题计时，让你看清哪些题需要换个算法，哪些题只差一点速度。
 
 ## 开始第一轮
 
-下载并解压 ZIP，打开解压后的文件夹，双击根目录下的 `index.html`。无需注册或安装软件，离线也能练习。
+点上方的「在线练习」直接开始，无需注册或安装软件。如果想离线使用，下载并解压「离线版 ZIP」，双击里面的 `Tempo.html` 即可。
 
 建议先选 **Mixed** 混合练习，做 10 道题，每题目标 12 秒。想集中补弱项，可以单练 **Arithmetic** 算术或 **Fractions & %** 分数与百分比。难度和时间可以分开调整。
 

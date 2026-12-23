@@ -10,7 +10,7 @@ Copy just the affected line from **Copy summary**. Add the expected result, a sh
 
 1. Fork the repository, clone your fork and create a branch for one change.
 2. Open `index.html` directly. The app uses classic scripts to support offline use. Keep the script order in `index.html` and avoid runtime dependencies.
-3. Run `node --test` with Node.js 22 or newer. Run `node scripts/bundle.mjs` and open `dist/Tempo.html` too. Generated files belong in `dist/` and stay out of Git.
+3. Run `node --test` with Node.js 22 or newer. Run `node scripts/bundle.mjs` and open `dist/Tempo.html` too. Leave local builds in `dist/`. The ZIP in `downloads/` is a snapshot of the tagged release.
 4. Explain the change and how you checked it in a pull request.
 
 ## Add a question
@@ -39,3 +39,9 @@ Each generator takes a difficulty index (0–2) and a template index (0–9). It
 Try both modes with a five-second limit. Submit a correct answer after zero in Pace check and let one question expire in Hard stop. Confirm the two outcomes look different, and retry them. Test keyboard entry, negative fractions, the history page and narrow screens when a change touches the UI.
 
 Changes are contributed under the [MIT licence](LICENSE). Please keep the project welcoming and useful for people practising at different speeds.
+
+## Reproduce the offline app
+
+Check out the release tag in a clean working copy and run `node scripts/bundle.mjs`. Extract the matching ZIP from `downloads/` and compare its `Tempo.html` with `dist/Tempo.html`. They should match byte for byte. ZIP timestamps can vary between builds.
+
+For a new release, compress only `dist/Tempo.html` at the top level of a versioned ZIP. Check the extracted file offline and update the two README links before tagging the release.

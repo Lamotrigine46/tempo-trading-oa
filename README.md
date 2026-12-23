@@ -1,6 +1,6 @@
 # Tempo · Mental maths for trading OAs
 
-[**Practise in your browser**](https://lamotrigine46.github.io/tempo-trading-oa/) · [Download ZIP](https://github.com/Lamotrigine46/tempo-trading-oa/archive/refs/heads/main.zip) · [20 worked examples](docs/drill-guide.md) · [中文说明](docs/README.zh-CN.md)
+[**Practise in your browser**](https://lamotrigine46.github.io/tempo-trading-oa/) · [Offline app (ZIP)](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.0.0.zip) · [20 worked examples](docs/drill-guide.md) · [中文说明](docs/README.zh-CN.md)
 
 ![Tempo example. The answer to 87 times 49 is 4,263. Finishing in 7.2 seconds against a five-second target counts as correct but late.](docs/tempo.svg)
 
@@ -10,7 +10,7 @@ Tempo times each answer, shows where the seconds went and lets you retry the que
 
 ## Try a two-minute set
 
-1. Open the [practice page](https://lamotrigine46.github.io/tempo-trading-oa/). To work offline, download the ZIP above, extract the whole folder and double-click `index.html`. Keep the `public` folder alongside it.
+1. Open the [practice page](https://lamotrigine46.github.io/tempo-trading-oa/). To practise offline, download the ZIP above, extract `Tempo.html` and double-click it. That one file contains the whole app.
 2. Choose **Mixed · Advanced · 10 questions · 12s · Pace check**. The target time adds up to two minutes. Take longer if you need to.
 3. Press **Enter** to start. After the three-second countdown, type each answer and press **Enter** to submit. Press **S** to skip.
 4. Open a bar on the review chart to see the question, your answer and a mental shortcut. Select **Retry missed & late** to revisit those questions or **Fresh questions** to test the method on new numbers.
@@ -81,7 +81,7 @@ Tempo covers the numerical part of trading assessment preparation. It contains o
 
 ## Run and develop locally
 
-Clone the project or extract the ZIP. You can open `index.html` directly. To serve it over local HTTP with Python 3, run these commands and visit [localhost:8000](http://localhost:8000).
+Clone the project or extract the [source ZIP](https://github.com/Lamotrigine46/tempo-trading-oa/archive/refs/heads/main.zip). You can open `index.html` directly with the `public` folder alongside it. To serve it over local HTTP with Python 3, run these commands and visit [localhost:8000](http://localhost:8000).
 
 ```sh
 git clone https://github.com/Lamotrigine46/tempo-trading-oa.git
