@@ -1,9 +1,10 @@
 'use strict';
 
-// One arithmetic prompt. Level 0–2 increases operand difficulty and the number of steps.
+// Levels 0, 1 and 2 are Hard, Advanced and Expert. Core uses 3 to preserve saved sessions.
 // Type 0–9 is the stable index used in the drill guide and the tests.
 
 function multiProblem(level, type) {
+  if (level === 3) return coreDrill(0, type);
   const L = level;
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const pick = (items) => items[rand(0, items.length - 1)];
@@ -13,7 +14,7 @@ function multiProblem(level, type) {
   const done = (q, a, why, tag) => ({ q, a: f(a), why, tag });
   switch (type) {
     case 0: {
-      const n = L ? rand(123, 649) : rand(37, 96);
+      const n = L ? rand(123, 649) : rand(25, 79);
       const base = pick([40, 50, 60, 80, 100]);
       const d = sign() * rand([1, 1, 3][L], [2, 4, 8][L]);
       const extra = L === 2 ? sign() * rand(78, 560) : 0;
@@ -40,14 +41,14 @@ function multiProblem(level, type) {
     case 2: {
       const den = pick(
         [
-          [15, 24, 35, 45, 75],
+          [10, 15, 20, 25, 50],
           [16, 28, 36, 44, 56, 84],
           [36, 52, 64, 76, 92, 116],
         ][L],
       );
       const q =
-        L === 0 ? rand(13, 66) : L === 1 ? rand(17, 76) + 0.5 : rand(11, 68) + pick([0.25, 0.75]);
-      const factor = pick(L === 2 ? [100, 1000] : [1000]);
+        L === 0 ? rand(10, 32) : L === 1 ? rand(17, 76) + 0.5 : rand(11, 68) + pick([0.25, 0.75]);
+      const factor = L === 0 ? 100 : pick(L === 2 ? [100, 1000] : [1000]);
       const scale = den * q;
       const extra = L === 2 ? (sign() * rand(16, 268)) / 10 : 0;
       const end = extra ? plus(extra) : '';
@@ -82,7 +83,7 @@ function multiProblem(level, type) {
     }
     case 4: {
       const n = rand(17, L === 2 ? 59 : 38),
-        m = rand(14, L ? 46 : 29);
+        m = L ? rand(14, 46) : rand(5, 12);
       const x = rand(109, 849),
         y = rand(13, 42),
         z = rand(12, 37);
@@ -121,7 +122,7 @@ function multiProblem(level, type) {
           ],
         ][L],
       );
-      const n = L === 0 ? rand(41, 177) : L === 1 ? rand(121, 359) : rand(61, 257);
+      const n = L === 0 ? rand(6, 23) * d : L === 1 ? rand(121, 359) : rand(61, 257);
       const extra = L === 2 ? (sign() * rand(12, 151)) / 10 : 0;
       const suffix = extra ? plus(extra) : '';
       return done(
@@ -139,7 +140,7 @@ function multiProblem(level, type) {
           [13, 17, 19, 21, 23],
         ][L],
       );
-      const k = rand(7, L ? 27 : 19);
+      const k = rand(7, L ? 27 : 13);
       const j = pick(
         [
           [2, 3, 4],
@@ -147,7 +148,7 @@ function multiProblem(level, type) {
           [6, 7, 8, 9],
         ][L],
       );
-      const b = rand(7, 26);
+      const b = rand(7, L ? 26 : 12);
       const plusPart = L === 2 ? sign() * rand(71, 243) : 0;
       const tail = plusPart ? plus(plusPart) : '';
       return done(
@@ -158,8 +159,8 @@ function multiProblem(level, type) {
       );
     }
     case 7: {
-      const x = rand(3, L === 2 ? 23 : 12);
-      let y = rand(4, L === 2 ? 19 : 13);
+      const x = rand(3, L === 2 ? 23 : L ? 12 : 6);
+      let y = rand(4, L === 2 ? 19 : L ? 13 : 7);
       if (x === y) y += 1;
       const scale = L === 0 ? 1 : L === 1 ? 10 : pick([10, 100]);
       const scale2 = L === 2 ? (scale === 100 ? 10 : 100) : scale;

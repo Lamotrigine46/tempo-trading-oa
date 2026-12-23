@@ -38,10 +38,10 @@ function icon(k, n = 20) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icons[k] || ''}</svg>`;
 }
 function bars(n) {
-  return `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">${[0, 1, 2].map((i) => `<rect x="${2 + 6 * i}" y="${12 - 4 * i}" width="4" height="${6 + 4 * i}" rx="1" fill="currentColor" opacity="${i <= n ? 1 : 0.23}"/>`).join('')}</svg>`;
+  return `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<rect x="${1 + 5 * i}" y="${13 - 3 * i}" width="3" height="${5 + 3 * i}" rx="1" fill="currentColor" opacity="${i <= n ? 1 : 0.23}"/>`).join('')}</svg>`;
 }
 const topics = ['Mixed', 'Arithmetic', 'Fractions & %'],
-  levels = ['Hard', 'Advanced', 'Expert'],
+  levels = ['Hard', 'Advanced', 'Expert', 'Core'],
   modes = ['Pace check', 'Hard stop'];
 const prefix = 'tempo.trading-oa.v1.';
 function read(k, d) {
@@ -59,7 +59,17 @@ function write(k, v) {
     return false;
   }
 }
-const cfg = { topic: 0, level: 1, n: 10, sec: 12, mode: 0, ...read('settings', {}) };
+// Settings are versioned separately from history so the new default also reaches returning users.
+const levelOrder = [3, 0, 1, 2];
+const cfg = {
+  topic: read('settings', {}).topic ?? 0,
+  level: 3,
+  n: 10,
+  sec: 20,
+  mode: 0,
+  hints: true,
+  ...read('practice.v2', {}),
+};
 let saved = read('history', []),
   view = '',
   active = null,
@@ -126,7 +136,7 @@ dialog.onclick = (e) => {
 el('help').onclick = () =>
   modal(
     'How to practise',
-    `<h3>Pick a challenge</h3><p>Start with Pace check to measure your current speed. Hard stop automatically moves on at zero. Switching tabs does not pause the current question.</p><h3>Type the exact answer</h3><p>Use a number, decimal or fraction such as −3.5 or 7/16. If you see % next to the answer, enter 12.5 for 12.5%. Otherwise omit units. Work mentally.</p><h3>Keep your rhythm</h3><p>Press <kbd>Enter</kbd> to submit or <kbd>S</kbd> to skip. Your time includes typing and stops at submission. Only the time spent on questions counts. The countdown and transitions are excluded.</p><h3>Review your pace</h3><p>Correct answers count towards accuracy, even if late. On-time scores require a correct answer within the target. Skips and timeouts count as misses. Review the last 30 sessions in this browser.</p><p class="secondary">Original training questions. Timings and levels are for practice only.</p>`,
+    `<h3>Pick a challenge</h3><p>Try Core with 20 seconds per question. Hints give the first step and can be switched off. Move up to Hard when you are ready. Pace check lets you keep going after zero. Hard stop automatically moves on at zero. Switching tabs does not pause the current question.</p><h3>Type the exact answer</h3><p>Use a number, decimal or fraction such as −3.5 or 7/16. If you see % next to the answer, enter 12.5 for 12.5%. Otherwise omit units. Work mentally.</p><h3>Keep your rhythm</h3><p>Press <kbd>Enter</kbd> to submit or <kbd>S</kbd> to skip. Your time includes typing and stops at submission. Only the time spent on questions counts. The countdown and transitions are excluded.</p><h3>Review your pace</h3><p>Correct answers count towards accuracy, even if late. On-time scores require a correct answer within the target. Skips and timeouts count as misses. Review the last 30 sessions in this browser.</p><p class="secondary">Original training questions. Timings and levels are for practice only.</p>`,
   );
 function page(kind, html) {
   view = kind;
@@ -152,7 +162,7 @@ function face(id) {
     const major = i % 5 === 0;
     ticks += `<line x1="160" y1="13" x2="160" y2="${major ? 28 : 21}" transform="rotate(${i * 3.2 - 144} 160 160)" stroke="currentColor" opacity="${major ? 1 : 0.47}" stroke-linecap="round" stroke-width="${major ? 2.4 : 1.55}"/>`;
   }
-  return `<div class="face" id="${id}"><svg viewBox="0 0 320 280" aria-hidden="true"><g class="ticks">${ticks}</g><circle r="121" cx="160" cy="160" fill="none" transform="rotate(126 160 160)" stroke="currentColor" opacity=".15" stroke-width="9" pathLength="100" stroke-dasharray="80 100" stroke-linecap="round"/><circle class="arc" r="121" cx="160" cy="160" fill="none" transform="rotate(126 160 160)" stroke="currentColor" stroke-width="9" pathLength="100" stroke-dasharray="80 100" stroke-linecap="round"/><g class="pointer" transform="rotate(144 160 160)"><path fill="currentColor" d="M154 6h12l-6 9Z"/></g></svg><div class="reading"><b class="time">12.0</b><span class="caption">SEC PER QUESTION</span></div><div class="clockmark">${icon('clock', 26)}</div></div>`;
+  return `<div class="face" id="${id}"><svg viewBox="0 0 320 280" aria-hidden="true"><g class="ticks">${ticks}</g><circle r="121" cx="160" cy="160" fill="none" transform="rotate(126 160 160)" stroke="currentColor" opacity=".15" stroke-width="9" pathLength="100" stroke-dasharray="80 100" stroke-linecap="round"/><circle class="arc" r="121" cx="160" cy="160" fill="none" transform="rotate(126 160 160)" stroke="currentColor" stroke-width="9" pathLength="100" stroke-dasharray="80 100" stroke-linecap="round"/><g class="pointer" transform="rotate(144 160 160)"><path fill="currentColor" d="M154 6h12l-6 9Z"/></g></svg><div class="reading"><b class="time">20.0</b><span class="caption">SEC PER QUESTION</span></div><div class="clockmark">${icon('clock', 26)}</div></div>`;
 }
 function setFace(f, v, max, overtime = false) {
   const shown = Math.max(0, v),
@@ -179,18 +189,21 @@ function setup() {
    null,
    'topics',
  )}
+ <div class="difficulty">
  ${pickList(
    'level',
    'Difficulty',
-   levels.map((s, i) => bars(i) + s),
+   levelOrder.map((id, i) => bars(i) + levels[id]),
+   levelOrder,
  )}
+ <button type="button" id="hints" aria-label="Show hints" aria-pressed="true"><i></i><span>Hints on</span></button></div>
  ${pickList('n', 'Questions', ['10', '20', '40', '60'], [10, 20, 40, 60])}
  <div class="field seconds"><h3 id="lbl-sec">Time per question</h3><div class="segments" role="group" aria-labelledby="lbl-sec">${[5, 8, 12, 20].map((s) => `<button data-set="sec" data-v="${s}">${s}s</button>`).join('')}<label id="customBox"><input id="custom" aria-label="Custom seconds per question from 2 to 120" inputmode="numeric" autocomplete="off" type="text" maxlength="3" placeholder="Custom" value="${[5, 8, 12, 20].includes(cfg.sec) ? '' : cfg.sec}"><span>s</span></label></div></div>
  <div class="field"><h3 id="lbl-mode">Timer mode</h3><div class="modes" role="group" aria-labelledby="lbl-mode">${modes.map((m, i) => `<button data-set="mode" data-v="${i}"><span class="modeTitle"><i></i>${m}</span><small>${i ? 'Move on at zero' : 'Finish even after zero'}</small></button>`).join('')}</div></div>
  </section>
  <aside class="console"><div class="visor"><div class="station"><div class="overline">${icon('target', 17)} Session preview</div><div class="flag" aria-hidden="true"></div></div>
  ${face('sample')}
- <div class="previewMeta"><div><b id="numPreview">10</b><span>Questions</span></div><div><b id="duration">2m</b><span id="durationLabel">Target time</span></div></div></div>
+ <div class="previewMeta"><div><b id="numPreview">10</b><span>Questions</span></div><div><b id="duration">3m 20s</b><span id="durationLabel">Target time</span></div></div></div>
  <div class="launch"><button class="start" id="start">${icon('play', 21)} Start session</button><div class="footHint">or press <kbd>Enter</kbd> to start</div></div></aside>
  </div>
  <div class="bottomInfo"><span>${icon('list', 18)}<span id="example"></span></span><button class="link" id="guide">How it works</button></div>`,
@@ -204,12 +217,16 @@ function setup() {
         updateSetup();
       }),
   );
+  el('hints').onclick = () => {
+    cfg.hints = !cfg.hints;
+    updateSetup();
+  };
   el('custom').oninput = () => {
     const inp = el('custom');
     inp.value = inp.value.replace(/\D/g, '');
     const t = Number(inp.value);
     if (!inp.value) {
-      cfg.sec = 12;
+      cfg.sec = 20;
     } else if (t >= 2 && t <= 120) {
       cfg.sec = t;
     }
@@ -227,6 +244,9 @@ function setup() {
   updateSetup();
 }
 function updateSetup() {
+  el('hints').hidden = cfg.level !== 3;
+  el('hints').setAttribute('aria-pressed', String(cfg.hints));
+  el('hints').querySelector('span').textContent = cfg.hints ? 'Hints on' : 'Hints off';
   const custom = el('custom').value;
   const bad = custom !== '' && !(Number(custom) >= 2 && Number(custom) <= 120);
   el('customBox').classList.toggle('filled', !!custom);
@@ -248,13 +268,13 @@ function updateSetup() {
   el('duration').textContent =
     (secs >= 60 ? Math.floor(secs / 60) + 'm ' : '') + (secs % 60 ? (secs % 60) + 's' : '');
   const ex = [
-    ['76 × 49', '318 × 47', '417 × 56 − 173'],
-    ['37.5% of 184', '31.25% of 376', '21.875% of 488'],
+    ['76 × 49', '318 × 47', '417 × 56 − 173', '37 × 19'],
+    ['37.5% of 184', '31.25% of 376', '21.875% of 488', '37.5% of 80'],
   ];
   el('example').textContent = bad
     ? 'Choose between 2 and 120 seconds.'
     : 'Sample  ·  ' +
       (cfg.topic === 2 ? ex[1][cfg.level] : ex[0][cfg.level]) +
       (cfg.topic === 0 ? '   ·   ' + ex[1][cfg.level] : '');
-  write('settings', cfg);
+  write('practice.v2', cfg);
 }

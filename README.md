@@ -1,6 +1,6 @@
 # Tempo · Mental maths for trading OAs
 
-[**Practise in your browser**](https://lamotrigine46.github.io/tempo-trading-oa/) · [Offline app (ZIP)](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.0.0.zip) · [20 worked examples](docs/drill-guide.md) · [中文说明](docs/README.zh-CN.md)
+[**Practise in your browser**](https://lamotrigine46.github.io/tempo-trading-oa/) · [Offline app (ZIP)](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.1.0.zip) · [Drill guide](docs/drill-guide.md) · [中文说明](docs/README.zh-CN.md)
 
 ![Tempo example. The answer to 87 times 49 is 4,263. Finishing in 7.2 seconds against a five-second target counts as correct but late.](docs/tempo.svg)
 
@@ -8,14 +8,27 @@ I made Tempo while preparing for trading online assessments (OAs). I could often
 
 Tempo times each answer, shows where the seconds went and lets you retry the questions that cost you time. I’m sharing it for anyone preparing on their own. It’s free, works offline and needs no account.
 
-## Try a two-minute set
+## Try your first 10 questions
 
 1. Open the [practice page](https://lamotrigine46.github.io/tempo-trading-oa/). To practise offline, download the ZIP above, extract `Tempo.html` and double-click it. That one file contains the whole app.
-2. Choose **Mixed · Advanced · 10 questions · 12s · Pace check**. The target time adds up to two minutes. Take longer if you need to.
+2. Start with the defaults of **Mixed · Core · 10 questions · 20s · Pace check**. That gives you a target of **3m 20s**. You can keep working past zero.
 3. Press **Enter** to start. After the three-second countdown, type each answer and press **Enter** to submit. Press **S** to skip.
 4. Open a bar on the review chart to see the question, your answer and a mental shortcut. Select **Retry missed & late** to revisit those questions or **Fresh questions** to test the method on new numbers.
 
-No calculator is needed. If you hit a wall, give yourself more time before changing the difficulty. That way you can see which part of the calculation needs work.
+**New in v1.1.0** · Core offers a short hint under each question. For **37 × 19**, the hint suggests using **19 = 20 − 1**. You still do the calculation. Hints start on and you can turn them off next to **Difficulty** before starting a set. Hard now uses friendlier numbers for decimal division, fractions and ratios.
+
+If you used v1.0 on the same site and browser, your saved sessions keep their original levels. The first time you open v1.1, Tempo keeps your previous focus and starts you on Core with the new timer settings.
+
+### Choose a difficulty
+
+| Level | What to expect |
+| --- | --- |
+| **Core** | Short prompts with optional hints. Practise one shortcut at a time, such as finding 37.5% of 80 using 3/8. |
+| **Hard** | Work without hints on larger products, price changes and ratios. |
+| **Advanced** | Combine steps, work with finer percentages and pick out the quantity a word problem asks for. |
+| **Expert** | Tackle longer expressions, less familiar fractions and weighted averages with a missing price. |
+
+Try a second Core set with hints off. If you can still finish most questions on time, move up one level or shorten the timer. Changing one setting at a time makes it easier to see what helped.
 
 ## Two ways to use the clock
 
@@ -24,15 +37,15 @@ No calculator is needed. If you hit a wall, give yourself more time before chang
 | **Pace check** | The clock turns red and counts up. You can finish and earn credit for a late correct answer. | Measure your baseline or learn a shortcut. |
 | **Hard stop** | The current question times out. An unsubmitted answer earns no credit and the next question appears automatically. | Practise committing to an answer under time pressure. |
 
-Choose **10, 20, 40 or 60 questions**. Set **5, 8, 12 or 20 seconds** per question, or enter a custom target from **2 to 120 seconds**. Question difficulty and time are independent. **Hard** is the entry level, followed by **Advanced** and **Expert**.
+Choose **10, 20, 40 or 60 questions**. Set **5, 8, 12 or 20 seconds** per question, or enter a custom target from **2 to 120 seconds**. Both timer modes work at every difficulty.
 
 ### What can I practise?
 
 | Focus | Examples |
 | --- | --- |
 | Arithmetic | Compensation, difference of squares, factorisation, signed decimals, multiplication and division |
-| Fractions & % | Fraction operations, reverse percentages, successive price changes, basis points, ratios and weighted averages |
-| Mixed | An even split between the two groups. A fresh 20-question mixed session visits each of the 20 templates once. |
+| Fractions & % | Fractions, prices, ratios and weighted averages. From Hard onwards, practise reverse percentages, successive changes and basis points too. |
+| Mixed | An even split between the two groups. A fresh 20-question mixed session visits each of the 20 templates for that level once. |
 
 <details>
 <summary><strong>Try three shortcuts before you start</strong></summary>
@@ -43,7 +56,7 @@ Choose **10, 20, 40 or 60 questions**. Set **5, 8, 12 or 20 seconds** per questi
 
 **A price falls 12.5% to £154. What was the starting price?** · £154 is seven eighths of the original. Divide by seven and multiply by eight to get **£176**.
 
-[Read the full drill guide](docs/drill-guide.md) for a worked example of every template.
+[Read the drill guide](docs/drill-guide.md) for Core warm-ups and 20 worked examples from the higher levels.
 
 </details>
 
@@ -101,14 +114,15 @@ The second command builds `dist/Tempo.html`, a portable offline copy with its st
 | File | Responsibility |
 | --- | --- |
 | [index.html](index.html) and [tempo.css](public/css/tempo.css) | Page structure, responsive layout and clock styling |
-| [arithmetic.js](public/js/arithmetic.js) and [percentages.js](public/js/percentages.js) | Twenty original generators, each with three difficulty levels and a worked explanation |
+| [core-drill.js](public/js/core-drill.js) | Short Core questions, optional hints and worked solutions |
+| [arithmetic.js](public/js/arithmetic.js) and [percentages.js](public/js/percentages.js) | Generators and worked solutions for Hard, Advanced and Expert |
 | [core.js](public/js/core.js) | Mixed question selection, exact fraction comparison, deadline checks and scoring |
 | [setup.js](public/js/setup.js) | Settings, SVG dial, optional sound and browser storage |
 | [session.js](public/js/session.js) | Countdown, input, question transitions and elapsed time using `performance.now()` |
 | [review.js](public/js/review.js) | Results, chart, retry selection, history and summary export |
 | [test/](test/) | Reproducible checks of generated answers, input parsing, deadlines and scoring |
 
-The generator tests independently solve 6,000 seeded prompts. They read the numbers and operators from the displayed question, so a generator that prints the wrong quantity can fail even if its internal calculation is consistent. [GitHub Actions](.github/workflows/check.yml) runs the tests and builds the offline file on pushes and pull requests.
+The generator tests independently solve 8,000 seeded prompts across four levels. They read the numbers and operators from the displayed question, so a generator that prints the wrong quantity can fail even if its internal calculation is consistent. [GitHub Actions](.github/workflows/check.yml) runs the tests and builds the offline file on pushes and pull requests.
 
 ## Contribute
 

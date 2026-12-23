@@ -1,13 +1,32 @@
 # Mental maths for trading OAs
 
-If you get a question right in 14 seconds with a 12-second target, you already know one way to solve it. Your next job is to find the step you can drop.
+If you get a question right in 22 seconds with a 20-second target, you already know one way to solve it. Your next job is to find the step you can drop.
 
 ## A short practice routine
 
-1. Start with **Mixed**, **10 questions**, **12s** and **Pace check**. Finish each calculation even if you go over. Your time includes typing.
+1. Start with **Mixed · Core · 10 questions · 20s · Pace check**. Leave hints on for the first set. Finish each calculation even if you go over. Your time includes typing.
 2. Open **Worked answers**. Pick one mistake and one slow answer. Cover the solutions below and try each again using a different first step.
 3. Use **Retry missed & late** to check the correction. Then run a fresh set at the same difficulty and time. Fresh numbers tell you whether the shortcut stuck.
-4. Once you can finish most questions accurately, try **Hard stop** at the same pace. Shorten the timer only after you can keep the accuracy you want.
+4. Switch off **Hints** for a fresh Core set. Once you can finish most questions accurately, try **Hard** at the same pace. To practise moving on at the deadline, select **Hard stop** at any level.
+
+## Core warm-ups
+
+Cover the last column and try the calculation using only the first step.
+
+| Try it | First step | Finish |
+| --- | --- | --- |
+| 37 × 19 | Replace 19 with 20 − 1. | 740 − 37 = **703**. |
+| 37.5% of 80 | Write 37.5% as 3/8. | 80 ÷ 8 × 3 = **30**. |
+| £60 rises by 20%. New price? | One fifth of £60 is £12. | £60 + £12 = **£72**. |
+| 3/4 of 36 | Find one quarter first. | 36 ÷ 4 × 3 = **27**. |
+| 15% of 140 | Find 10% and halve it for 5%. | 14 + 7 = **21**. |
+| (3/8) ÷ (5/8) | Both quantities count eighths. | Divide the counts to get **3/5**. |
+
+### How to read a ratio question
+
+**A and B split 70 in the ratio 2 to 5. By how much does B exceed A?**
+
+Core writes the last part as **Find B − A**. There are 2 + 5 = 7 parts, so each is worth 70 ÷ 7 = 10. The gap is 5 − 2 = 3 parts. Enter **30**. If the question asks for **A’s share**, take just A’s two parts and enter **20**.
 
 ## Read your results
 
@@ -20,7 +39,7 @@ If you get a question right in 14 seconds with a 12-second target, you already k
 
 ## Arithmetic
 
-The type numbers match the generator. Both sections include decimal division, so use the section name as well as the tag when reviewing a question.
+The next two tables cover 20 methods used from Hard through Expert. Type numbers match the two generators at those levels. Core uses shorter questions and swaps some of the percentage problems for simpler drills.
 
 | Type | Tag | Try it | Mental shortcut |
 | --- | --- | --- | --- |

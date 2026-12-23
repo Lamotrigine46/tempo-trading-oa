@@ -14,8 +14,10 @@ function generator(file, name, seed) {
     return seed / 2 ** 32;
   };
   const context = vm.createContext({ Math: math });
-  const source = readFileSync(join(__dirname, '..', 'public', 'js', file), 'utf8');
-  vm.runInContext(source, context, { filename: file });
+  for (const filename of ['core-drill.js', file]) {
+    const source = readFileSync(join(__dirname, '..', 'public', 'js', filename), 'utf8');
+    vm.runInContext(source, context, { filename });
+  }
   return context[name];
 }
 
@@ -69,6 +71,21 @@ function solve(q) {
   if (/^[\d.]+% of \d+$/.test(q)) {
     return plain(div(mul(a, b), hundred));
   }
+  if (/^\d+\/\d+ of \d+$/.test(q)) {
+    return plain(mul(div(a, b), c));
+  }
+  if (/^£\d+ (rises|falls) by \d+%\. New price \(£\)\?$/.test(q)) {
+    const difference = div(mul(a, b), hundred);
+    return plain(q.includes('falls') ? sub(a, difference) : add(a, difference));
+  }
+  if (/^£\d+ to £\d+\. Percentage change\?$/.test(q)) {
+    return percent(change(a, b));
+  }
+  if (/^A : B = \d+ : \d+\. Total = \d+\. Find (B − A|A)\.$/.test(q)) {
+    const shareA = div(mul(c, a), add(a, b));
+    const shareB = sub(c, shareA);
+    return plain(q.endsWith('Find A.') ? shareA : sub(shareB, shareA));
+  }
   if (
     /^After a [\d.]+% (rise|fall), the price is £[\d.]+\. Find the original price in pounds\.$/.test(
       q,
@@ -119,6 +136,7 @@ function solve(q) {
     return plain(mul(add(add(a, b), c), div(d, sub(b, a))));
   }
   if (
+    /^\d+ units? at £\d+, \d+ at £\d+\. Average price \(£\)\?$/.test(q) ||
     /^Buy \d+ units at £[\d.]+ and \d+ at £[\d.]+\. Find the average price per unit in pounds\.$/.test(
       q,
     )
@@ -140,18 +158,22 @@ const suites = [
   ['percentages.js', 'pctProblem'],
 ];
 
+// IDs 0–2 remain stable for saved Hard, Advanced and Expert sessions.
+const coreLevel = 3;
 for (const [file, name] of suites) {
-  for (let level = 0; level < 3; level++) {
+  for (const level of [coreLevel, 0, 1, 2]) {
     for (let type = 0; type < 10; type++) {
       const seed = 20261223 + level * 10 + type;
       test(name + ' level ' + level + ', template ' + type, () => {
         const generate = generator(file, name, seed);
         for (let sample = 0; sample < 100; sample++) {
-          const { q, a, tag, why, unit } = generate(level, type);
+          const { q, a, tag, why, unit, hint } = generate(level, type);
           try {
-            for (const field of [q, a, tag, why]) {
+            const fields = [q, a, tag, why];
+            if (level === coreLevel) fields.push(hint);
+            for (const field of fields) {
               assert.match(field, /\S/);
-              assert.doesNotMatch(field, /undefined|NaN|Infinity/);
+              assert.doesNotMatch(field, /undefined|NaN|Infinity|\[object Object\]/);
             }
             const {
               expected: [n, d],

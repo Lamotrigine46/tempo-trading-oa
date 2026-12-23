@@ -4,6 +4,7 @@
 // When unit is %, the expected answer is in percentage units (12.5 for 12.5%).
 
 function pctProblem(level, type) {
+  if (level === 3) return coreDrill(1, type);
   const int = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const pick = (xs) => xs[int(0, xs.length - 1)];
   const at = (a, b, c) => [a, b, c][level];
@@ -24,13 +25,13 @@ function pctProblem(level, type) {
   });
   switch (type) {
     case 0: {
-      const d = at(16, 16, 32);
+      const d = at(8, 16, 32);
       const n = at(
-        pick([3, 5, 7, 9, 11, 13]),
+        pick([1, 3, 5, 7]),
         pick([5, 7, 9, 11, 13, 15]),
         pick([5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27]),
       );
-      const k = at(int(11, 39), int(9, 35) + 0.5, int(8, 28) + pick([0.25, 0.75]));
+      const k = at(int(11, 30), int(9, 35) + 0.5, int(8, 28) + pick([0.25, 0.75]));
       const x = d * k,
         p = (n * 100) / d;
       return make(
@@ -43,7 +44,7 @@ function pctProblem(level, type) {
     case 1: {
       const d = at(pick([5, 8, 10]), pick([16, 20]), pick([16, 32]));
       const n = at(1, pick([3, 5, 7]), pick([5, 7, 9, 11, 13]));
-      const k = at(int(12, 65), int(15, 55), int(12, 48) + 0.5);
+      const k = at(int(10, 26), int(15, 55), int(12, 48) + 0.5);
       const up = Math.random() < 0.5,
         r = up ? d + n : d - n,
         p = (n * 100) / d,
@@ -103,11 +104,11 @@ function pctProblem(level, type) {
     }
     case 3: {
       const small = at(
-        pick([12, 16, 18, 24, 28, 35, 45, 55, 75]),
+        pick([10, 15, 20, 25, 40, 50]),
         pick([16, 24, 28, 32, 36, 44, 48, 52, 64, 72]),
         pick([25, 75, 125, 175, 225, 275, 375]),
       );
-      const value = at(int(13, 67), int(9, 42) + pick([0.25, 0.75]), (int(31, 256) * 2 + 1) / 25);
+      const value = at(int(8, 32), int(9, 42) + pick([0.25, 0.75]), (int(31, 256) * 2 + 1) / 25);
       const den = small / 1000,
         x = value * den,
         shift = small * value;
@@ -120,14 +121,14 @@ function pctProblem(level, type) {
     case 4: {
       const p = pick(
         at(
-          [5, 10, 15, 20, 25, 30, 35, 40],
+          [10, 20, 25, 30],
           [7.5, 12.5, 17.5, 22.5, 27.5, 32.5, 37.5],
           [6.25, 18.75, 31.25, 43.75, 56.25],
         ),
       );
       const r = pick(
         at(
-          [5, 10, 15, 20, 25, 30, 35, 40],
+          [10, 20, 25, 30],
           [5, 10, 12.5, 15, 20, 25, 30, 35, 37.5, 40],
           [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48],
         ),
@@ -191,6 +192,18 @@ function pctProblem(level, type) {
       );
     }
     case 7: {
+      if (level === 0) {
+        const n = pick([1, 2, 3]),
+          ds = [3, 4, 5, 6, 7, 8, 9, 10, 12].filter((d) => d > n && gcd(n, d) === 1);
+        const a = pick(ds),
+          b = pick(ds.filter((d) => d !== a));
+        return make(
+          '(' + n + '/' + a + ') ÷ (' + n + '/' + b + ')',
+          frac(b, a),
+          'Flip the second fraction. The two ' + n + 's cancel, leaving ' + b + '/' + a + '.',
+          'Fraction division',
+        );
+      }
       for (let attempt = 0; attempt < 48; attempt++) {
         const p = pick(at([2, 3, 5], [3, 5, 7], [7, 11, 13])),
           r = pick(at([3, 4, 5], [4, 7, 9], [8, 9, 10]));
@@ -234,10 +247,10 @@ function pctProblem(level, type) {
       );
     }
     case 8: {
-      const a = int(2, level === 0 ? 6 : 10),
-        b = a + int(2, level === 0 ? 6 : 11),
+      const a = int(2, level === 0 ? 4 : 10),
+        b = a + int(2, level === 0 ? 4 : 11),
         c = b + int(1, 7),
-        k = int(5, 36);
+        k = int(5, level === 0 ? 18 : 36);
       if (level === 2) {
         return make(
           `A, B and C are in the ratio ${a} to ${b} to ${c}. B exceeds A by ${(b - a) * k}. Find their total.`,
@@ -278,10 +291,11 @@ function pctProblem(level, type) {
           ],
         ),
       );
-      const k = int(2, 15),
-        x = int(14, 73) + at(0, pick([0.25, 0.5, 0.75]), pick([0.25, 0.5, 0.75]));
+      const k = int(2, level === 0 ? 5 : 15),
+        x =
+          int(14, level === 0 ? 34 : 73) + at(0, pick([0.25, 0.5, 0.75]), pick([0.25, 0.5, 0.75]));
       const gap = at(
-        int(2, 11),
+        a + b,
         a + b === 16 ? int(2, 14) : int(2, 16) / 2,
         (a + b) * pick([0.25, 0.5, 0.75, 1.25]),
       );

@@ -28,6 +28,7 @@ function launch(settings, arr) {
  <div class="board panel"><div class="countin" id="countin"><span class="overline">Get ready</span><b id="count">3</b><span>${c.mode ? 'Auto-advance at zero' : 'Finish even after zero'}</span></div>
  <div class="live hidden" id="live"><div class="clockWrap">${face('clock')}</div>
  <div class="ask"><div class="question" id="question" aria-live="polite"></div>
+ <div class="coach" id="coach" hidden><b>Hint</b><span id="cue"></span></div>
  <form id="entry" novalidate><div class="inputline"><div class="inputBox"><input type="text" id="response" aria-label="Answer" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="38" placeholder="Your answer" enterkeyhint="go"><b id="unit"></b></div><button class="mainBtn" id="send">Submit</button></div>
  <div id="entryMsg" role="status"></div></form>
  <div class="keyRow between"><span class="secondary">${icon('clock', 17)}<span id="spent">0.0s used</span></span><button class="link" id="skip">Skip <kbd>S</kbd></button></div></div>
@@ -85,6 +86,10 @@ function ask(r) {
   el('progress').style.width = (100 * ix) / r.items.length + '%';
   el('question').className = 'question ' + (q.length > 38 ? 'story' : q.length > 21 ? 'long' : '');
   el('question').textContent = q;
+  const hint = (r.c.hints && r.item.hint) || '';
+  el('cue').textContent = hint;
+  el('coach').hidden = !hint;
+  el('response').setAttribute('aria-describedby', hint ? 'question cue' : 'question');
   el('unit').textContent = unit || '';
   el('entryMsg').textContent = '';
   el('entryMsg').className = '';
