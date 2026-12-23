@@ -1,0 +1,12 @@
+{
+  "name": "tempo-trading-oa",
+  "version": "1.0.0",
+  "description": "Timed mental maths practice for trading online assessments",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "bundle": "node scripts/bundle.mjs"
+  }
+}

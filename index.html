@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7fa" />
+    <title>Tempo · Mental maths for trading OAs</title>
+    <meta
+      name="description"
+      content="Free, timed mental maths practice for trading online assessments. Try original arithmetic, fraction and percentage questions with a live timer and worked answers."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%233b42ef'/%3E%3Cpath d='M5 28L13 12H19L11 28ZM14 28L22 12H28L20 28ZM23 28L31 12H37L29 28Z' fill='%23e1ff61'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="public/css/tempo.css" />
+  </head>
+  <body>
+    <header id="header">
+      <div class="wrap head">
+        <button id="home" class="brand" aria-label="Tempo home">
+          <svg viewBox="0 0 54 36" aria-hidden="true">
+            <path d="M0 33 15 3h10L10 33zm15 0L30 3h10L25 33zm15 0L45 3h9L39 33z" /></svg
+          >Tempo
+        </button>
+        <nav id="nav" aria-label="Main">
+          <button id="practice" class="current">Practice</button
+          ><button id="history">History</button>
+        </nav>
+        <div class="grow"></div>
+        <div class="tools">
+          <button id="audio" class="iconBtn" title="Enable sound" aria-label="Enable sound"></button
+          ><button
+            id="help"
+            class="iconBtn"
+            title="How to practise"
+            aria-label="How to practise"
+          ></button>
+        </div>
+        <button id="stop" class="plain" hidden>End session</button>
+      </div>
+    </header>
+    <main id="app" class="wrap">
+      <noscript
+        >Open this page in a browser with JavaScript enabled to start a timed session.</noscript
+      >
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status"></div>
+    <script src="public/js/arithmetic.js"></script>
+    <script src="public/js/percentages.js"></script>
+    <script src="public/js/core.js"></script>
+    <script src="public/js/setup.js"></script>
+    <script src="public/js/session.js"></script>
+    <script src="public/js/review.js"></script>
+  </body>
+</html>
