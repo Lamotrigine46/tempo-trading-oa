@@ -13,7 +13,7 @@ Copy just the affected line from **Copy summary**. Add the expected result, a sh
 3. Run `node --test` with Node.js 22 or newer. Run `node scripts/bundle.mjs` and open `dist/Tempo.html` too. Leave local builds in `dist/`. The versioned ZIP files in `downloads/` are snapshots of tagged releases.
 4. Explain the change and how you checked it in a pull request.
 
-## Add a question
+## Add a mental maths question
 
 The arithmetic and percentage generators take a difficulty ID and a template index (0–9). The IDs keep older sessions readable, so preserve them when changing the display order.
 
@@ -43,9 +43,20 @@ Core questions come from `coreDrill(group, type)` in [core-drill.js](public/js/c
 - For Hard, Advanced and Expert, edit `public/js/arithmetic.js` or `public/js/percentages.js`. When adding an index, update the pool in `core.js`, generator test ranges, coverage checks and the [drill guide](docs/drill-guide.md).
 - Add an independent calculation in `test/questions.test.cjs`. Read the quantities from the displayed prompt. A test that calls the generator twice cannot detect a wrong formula.
 
+## Add a sequence
+
+The function `sequenceProblem(level, type)` in [sequences.js](public/js/sequences.js) uses the same level IDs. Sequence sessions use topic 3 and their questions use group 2. Keep the existing type IDs (0–7) stable so that retries and **By pattern** still work for saved sessions. The setting `pattern: -1` mixes types.
+
+- Generate the complete series first. Use `null` for the missing value in `terms` and a single `?` in the comma-separated prompt `q`. Give `a` as an exact numeric string.
+- Supply a short `tag`, an optional first step in `hint` at every level and a worked calculation in `why`. Include a check using a later term when available.
+- Look for competing simple rules. In an interleaved sequence, give enough evidence **within each subsequence** to distinguish a fixed ratio from a changing gap. See the [worked examples](docs/sequences.md).
+- Add an independent check in [sequences.test.cjs](test/sequences.test.cjs). Insert the answer into the displayed sequence and test the rule across every applicable term. For a new type, also update mixed selection, the pattern menu, results and guides.
+
 ## Check the experience
 
-Try Core with hints on and off. Switch to Hard and check that no hint carries over. Open an older session and check its level and retries. With a five-second target, submit a correct answer after zero in Pace check and let one question expire in Hard stop. Confirm the two outcomes look different, and retry them. Test keyboard entry, negative fractions and narrow screens when a change touches the UI.
+Try Core with hints on and off. In **Mental maths**, switch to Hard and check that no hint carries over. In **Sequences**, test hints at a higher level and open a **Drill** from a mixed review. Check that the ten new questions all belong to the selected pattern.
+
+Open an older session and check its level and retries. With a five-second target, submit a correct answer after zero in Pace check and let one question expire in Hard stop. Confirm the two outcomes look different, and retry them. Test keyboard entry, negative fractions and narrow screens when a change touches the UI.
 
 Changes are contributed under the [MIT licence](LICENSE). Please keep the project welcoming and useful for people practising at different speeds.
 

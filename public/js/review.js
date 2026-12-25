@@ -21,6 +21,7 @@ const dateLabel = (d) =>
 const sessionTitle = (r) =>
   (r.retry ? 'Retry · ' : '') +
   topics[r.c.topic] +
+  (r.c.topic === 3 ? ' · ' + patternLabel(r.c.pattern) : '') +
   ' · ' +
   levels[r.c.level] +
   ' · ' +
@@ -28,13 +29,36 @@ const sessionTitle = (r) =>
   ' · ' +
   r.c.sec +
   's' +
+  (r.c.topic === 3 && r.c.hints ? ' · Hints on' : '') +
   (r.partial ? ' · Partial' : '');
 const tagged = (v, i) => v + (i.unit && !v.endsWith('%') ? '%' : '');
 function reviewRow(r, i, c) {
   const { item, value, ms, status, late } = r,
     delta = ms - c.sec * 1000;
   return `<details data-needs="${needs(r)}" class="answerRow"><summary><div class="rowQ"><b>${i + 1}</b><div>${E(item.q)}</div></div><span class="state ${labelClass(r)}">${label(r)}</span><span class="taken">${asTime(ms)}</span>${icon('more', 17)}</summary>
- <div class="solution"><div class="subtle">${E((item.group === 0 ? 'Arithmetic' : 'Fractions & %') + ' · ' + item.tag)} · ${status === 'timeout' ? 'Limit reached' : asTime(Math.abs(delta)) + (late ? ' over target' : ' under target')}</div><div class="pair"><span>${status === 'skip' || status === 'timeout' ? 'Unsubmitted' : 'Your answer'} <b>${E(value ? tagged(value, item) : '—')}</b></span><span>Correct answer <b>${E(tagged(item.a, item))}</b></span></div><p>${E(item.why)}</p></div></details>`;
+ <div class="solution"><div class="subtle">${E(topics[item.group + 1] + ' · ' + item.tag)} · ${status === 'timeout' ? 'Limit reached' : asTime(Math.abs(delta)) + (late ? ' over target' : ' under target')}</div><div class="pair"><span>${status === 'skip' || status === 'timeout' ? 'Unsubmitted' : 'Your answer'} <b>${E(value ? tagged(value, item) : '—')}</b></span><span>Correct answer <b>${E(tagged(item.a, item))}</b></span></div>${item.terms ? termStrip(item, true) : ''}<p>${E(item.why)}</p></div></details>`;
+}
+function patternReport(rows) {
+  const groups = patterns
+    .map((name, type) => {
+      const matching = rows.filter((z) => z.item.type === type);
+      return matching.length ? { name, type, ...stats({ rows: matching }) } : null;
+    })
+    .filter(Boolean);
+  // Put the lowest on-time rates first. Work from all recorded rows, including skips.
+  groups.sort((a, b) => a.ontime / a.n - b.ontime / b.n);
+  return `<div class="between reviewHeading"><h2>By pattern</h2><span class="secondary">Drill 10 new questions</span></div>
+    <section class="panel patternReport"><table><thead><tr><th>Pattern</th><th>Correct</th><th>On time</th><th>Median</th><th aria-label="Practice"></th></tr></thead>
+    <tbody>${groups
+      .map(
+        (g) => `<tr>
+      <th scope="row">${E(g.name)}</th><td>${g.count}/${g.n}</td>
+      <td class="${g.ontime === g.n ? 'good' : 'amber'}">${g.ontime}/${g.n}</td>
+      <td>${g.median}</td>
+      <td><button class="soft" data-drill="${g.type}" aria-label="Drill 10 questions · ${E(g.name)}">Drill</button></td></tr>`,
+      )
+      .join('')}
+    </tbody></table></section>`;
 }
 function showResults(r) {
   const t = stats(r),
@@ -58,7 +82,7 @@ function showResults(r) {
   const longest = Math.max(...rows.map((x) => x.ms), r.c.sec * 1000) * 1.1;
   page(
     'results',
-    `<div class="headline between"><div><h1>Session review</h1><p>${sessionTitle(r)}</p></div><div class="actions"><button class="plain" id="copy">${icon('copy', 17)} Copy summary</button><button id="new" class="mainBtn">New session</button></div></div>
+    `<div class="headline between"><div><h1>Session review</h1><p>${E(sessionTitle(r))}</p></div><div class="actions"><button class="plain" id="copy">${icon('copy', 17)} Copy summary</button><button id="new" class="mainBtn">New session</button></div></div>
  <section class="boxStats panel">${[
    ['Accuracy', t.acc, `${t.count} of ${t.n} correct`],
    ['Correct on time', t.ontime + ' / ' + t.n, 'Within ' + r.c.sec + 's'],
@@ -70,13 +94,16 @@ function showResults(r) {
  <div class="pace panel"><div class="between"><h2>Time per question</h2><span class="secondary">Dashed line · ${r.c.sec}s target</span></div>
  <div class="plot" style="--target:${(100 * r.c.sec * 1000) / longest}%">${rows.map((z, i) => `<button class="bar ${labelClass(z)}" data-idx="${i}" title="${i + 1} · ${asTime(z.ms)} · ${label(z)}" aria-label="Question ${i + 1}, ${label(z)}, ${asTime(z.ms)}" style="--h:${(z.ms / longest) * 100}%"><i></i>${rows.length <= 10 || !i || i + 1 === rows.length || (i + 1) % 10 === 0 ? `<span>${i + 1}</span>` : ''}</button>`).join('')}</div>
  <div class="between wrapButtons"><p>${text}</p>${num ? `<button class="soft" id="retry">${icon('history', 18)} Retry missed &amp; late (${num})</button>` : ''}</div></div>
+ ${r.c.topic === 3 ? patternReport(rows) : ''}
  <div class="between reviewHeading"><h2>Worked answers</h2>${num && num < rows.length ? '<button class="link" id="filter">Missed &amp; late only</button>' : ''}</div>
  <section class="panel allAnswers">${rows.map((x, i) => reviewRow(x, i, r.c)).join('')}</section>
  <div class="actions after"><button class="plain" id="return">Change settings</button><button class="mainBtn" id="again">Fresh questions</button></div>`,
   );
   const fresh = () => launch({ ...r.c });
-  el('return').onclick = () => setup();
-  el('new').onclick = () => setup();
+  el('return').onclick = el('new').onclick = () => openPractice(r.c.topic === 3);
+  app.querySelectorAll('[data-drill]').forEach((button) => {
+    button.onclick = () => launch({ ...r.c, n: 10, pattern: Number(button.dataset.drill) });
+  });
   el('again').onclick = fresh;
   if (num) el('retry').onclick = () => launch({ ...r.c }, shuffled(missed.map((x) => x.item)));
   el('copy').onclick = () => copyResults(r);
@@ -128,7 +155,7 @@ function historyPage() {
         ? `<section class="panel historyList">${saved
             .map((r, i) => {
               const s = stats(r);
-              return `<button class="log" data-log="${i}"><span><b>${sessionTitle(r)}</b><small>${dateLabel(r.date)}</small></span><span><b>${s.acc}</b><small>Accuracy</small></span><span><b>${s.ontime}/${s.n}</b><small>On time</small></span><span><b>${s.median}</b><small>Median</small></span>${icon('list', 20)}</button>`;
+              return `<button class="log" data-log="${i}"><span><b>${E(sessionTitle(r))}</b><small>${dateLabel(r.date)}</small></span><span><b>${s.acc}</b><small>Accuracy</small></span><span><b>${s.ontime}/${s.n}</b><small>On time</small></span><span><b>${s.median}</b><small>Median</small></span>${icon('list', 20)}</button>`;
             })
             .join('')}</section><button id="clear" class="link muted">Clear history</button>`
         : `<div class="blank panel">${icon('history', 40)}<h2>No sessions yet</h2><p>Complete a session to see your times and worked answers here.</p></div>`

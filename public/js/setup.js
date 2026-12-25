@@ -40,7 +40,7 @@ function icon(k, n = 20) {
 function bars(n) {
   return `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<rect x="${1 + 5 * i}" y="${13 - 3 * i}" width="3" height="${5 + 3 * i}" rx="1" fill="currentColor" opacity="${i <= n ? 1 : 0.23}"/>`).join('')}</svg>`;
 }
-const topics = ['Mixed', 'Arithmetic', 'Fractions & %'],
+const topics = ['Mixed', 'Arithmetic', 'Fractions & %', 'Sequences'],
   levels = ['Hard', 'Advanced', 'Expert', 'Core'],
   modes = ['Pace check', 'Hard stop'];
 const prefix = 'tempo.trading-oa.v1.';
@@ -61,15 +61,37 @@ function write(k, v) {
 }
 // Settings are versioned separately from history so the new default also reaches returning users.
 const levelOrder = [3, 0, 1, 2];
-const cfg = {
-  topic: read('settings', {}).topic ?? 0,
+const defaults = {
   level: 3,
   n: 10,
   sec: 20,
   mode: 0,
   hints: true,
+};
+const maths = {
+  ...defaults,
+  topic: read('settings', {}).topic ?? 0,
   ...read('practice.v2', {}),
 };
+const sequences = {
+  ...defaults,
+  pattern: -1,
+  ...read('sequences.v1', {}),
+  topic: 3,
+};
+const patterns = [
+  'Constant differences',
+  'Second differences',
+  'Constant ratios',
+  'Alternating operations',
+  'Odd & even positions',
+  'Geometric differences',
+  'Fibonacci variants',
+  'Multiply & add',
+];
+const patternLabel = (type) => patterns[type] || 'Mixed patterns';
+const presets = (c) => (c.topic === 3 ? [10, 15, 20, 30] : [5, 8, 12, 20]);
+let cfg = location.hash === '#sequences' ? sequences : maths;
 let saved = read('history', []),
   view = '',
   active = null,
@@ -141,8 +163,15 @@ el('help').onclick = () =>
 function page(kind, html) {
   view = kind;
   const timed = kind === 'run';
-  el('practice').classList.toggle('current', kind === 'setup');
+  el('practice').classList.toggle('current', kind === 'setup' && cfg.topic !== 3);
+  el('sequenceTab').classList.toggle('current', kind === 'setup' && cfg.topic === 3);
   el('history').classList.toggle('current', kind === 'history');
+  el('nav')
+    .querySelectorAll('button')
+    .forEach((button) => {
+      if (button.classList.contains('current')) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
   el('nav').hidden = timed;
   el('stop').hidden = !timed;
   el('help').hidden = timed;
@@ -151,7 +180,24 @@ function page(kind, html) {
   app.innerHTML = html;
   window.scrollTo(0, 0);
 }
-el('practice').onclick = el('home').onclick = () => setup();
+function openPractice(isSequence) {
+  cfg = isSequence ? sequences : maths;
+  const hash = isSequence ? '#sequences' : '#maths';
+  if (location.hash !== hash) {
+    try {
+      window.history.replaceState(null, '', hash);
+    } catch {
+      // Some local-file viewers block history changes. Switching sections still works.
+    }
+  }
+  setup();
+}
+window.addEventListener('hashchange', () => {
+  if (!active) openPractice(location.hash === '#sequences');
+});
+el('home').onclick = () => setup();
+el('practice').onclick = () => openPractice(false);
+el('sequenceTab').onclick = () => openPractice(true);
 el('history').onclick = () => historyPage();
 const pickList = (key, title, items, values, cls = '') =>
   `<div class="field ${cls}"><h3 id="lbl-${key}">${title}</h3><div class="segments" role="group" aria-labelledby="lbl-${key}">${items.map((a, i) => `<button type="button" data-set="${key}" data-v="${values ? values[i] : i}">${a}</button>`).join('')}</div></div>`;
@@ -175,20 +221,65 @@ function setFace(f, v, max, overtime = false) {
   f.querySelector('.arc').setAttribute('stroke-dasharray', 80 * rt + ' 100');
   f.querySelector('.pointer').setAttribute('transform', `rotate(${-144 + 288 * rt} 160 160)`);
 }
+// The same terms appear in the preview, timed exercise and completed answer.
+function termStrip(item, solved = false) {
+  const shown = item.terms.map((value) => value ?? (solved ? item.a : '?'));
+  const terms = shown.map((value, i) => {
+    const gap = item.terms[i] === null;
+    return `<span${gap ? ' class="gap"' : ''}>${E(String(value).replace('-', '−'))}</span>`;
+  });
+  // Give long, signed or fractional sequences extra room. Text can wrap between terms.
+  const measure = Math.ceil(shown.join('').length * 0.59 + shown.length * 0.77 + 0.5);
+  return `<div role="img" aria-label="${E(shown.join(', ').replace('?', 'missing number'))}" class="terms${solved ? ' solved' : ''}" style="--measure:${measure}">${terms.join(' ')}</div>`;
+}
+function sequenceFocus() {
+  return `<div class="field">
+    <div class="between patternHeading"><h3><label for="pattern">Pattern</label></h3>
+      <button class="link" id="patternGuide">Quick guide ${icon('help', 16)}</button></div>
+    <div class="patternSelect">${icon('mix', 18)}
+      <select id="pattern">${[-1, ...patterns.keys()].map((i) => `<option value="${i}">${E(patternLabel(i))}</option>`).join('')}</select>
+      ${icon('more', 18)}
+    </div></div>`;
+}
+function guidePatterns() {
+  modal(
+    'Finding the pattern',
+    `<h3>Start with the gaps</h3>
+    <p>Subtract each term from the next. Keep the signs. Are the gaps constant, changing by the same amount, or scaling by the same factor?</p>
+    <h3>Check for fractions</h3>
+    <p>Try dividing neighbouring terms or gaps. For example, 16, 24, 36 grow by half each time. The next value is 36 × 3/2 = 54.</p>
+    <h3>Look two steps apart</h3>
+    <p>Try the odd and even positions separately. Also check whether two different operations take turns.</p>
+    <h3>Try a fixed adjustment</h3>
+    <p>Subtract the previous two terms from the current one. A repeated remainder suggests a Fibonacci variant. If a single multiplier almost fits, look for a fixed amount added after each multiplication.</p>
+    <h3>Use the terms after the gap</h3>
+    <p>Put your answer in the gap and check the rest of the sequence. Each exercise scores the intended rule shown in review.</p>`,
+  );
+}
 function setup() {
   active = null;
+  const seq = cfg.topic === 3;
   page(
     'setup',
-    `<div class="headline"><div><h1>Mental maths</h1><p>Train your speed and accuracy for trading assessments.</p></div></div>
+    `${
+      seq
+        ? `<div class="headline sequenceHeading between"><div><h1>Number sequences</h1><p>Find the missing term. Check your rule against every number.</p></div>
+    <div class="exampleBox"><div class="between"><span class="overline">Sample</span><button class="link" id="showExample">Show solution</button></div><div id="sampleTerms"></div></div></div>`
+        : '<div class="headline"><div><h1>Mental maths</h1><p>Train your speed and accuracy for trading assessments.</p></div></div>'
+    }
  <div class="layout">
  <section class="config panel" aria-label="Session setup">
- ${pickList(
-   'topic',
-   'Focus',
-   topics.map((s, i) => icon(['mix', 'math', 'pct'][i], 18) + s),
-   null,
-   'topics',
- )}
+ ${
+   seq
+     ? sequenceFocus()
+     : pickList(
+         'topic',
+         'Focus',
+         topics.slice(0, 3).map((s, i) => icon(['mix', 'math', 'pct'][i], 18) + s),
+         null,
+         'topics',
+       )
+ }
  <div class="difficulty">
  ${pickList(
    'level',
@@ -198,7 +289,13 @@ function setup() {
  )}
  <button type="button" id="hints" aria-label="Show hints" aria-pressed="true"><i></i><span>Hints on</span></button></div>
  ${pickList('n', 'Questions', ['10', '20', '40', '60'], [10, 20, 40, 60])}
- <div class="field seconds"><h3 id="lbl-sec">Time per question</h3><div class="segments" role="group" aria-labelledby="lbl-sec">${[5, 8, 12, 20].map((s) => `<button data-set="sec" data-v="${s}">${s}s</button>`).join('')}<label id="customBox"><input id="custom" aria-label="Custom seconds per question from 2 to 120" inputmode="numeric" autocomplete="off" type="text" maxlength="3" placeholder="Custom" value="${[5, 8, 12, 20].includes(cfg.sec) ? '' : cfg.sec}"><span>s</span></label></div></div>
+ <div class="field seconds"><h3 id="lbl-sec">Time per question</h3><div class="segments" role="group" aria-labelledby="lbl-sec">${presets(
+   cfg,
+ )
+   .map((s) => `<button data-set="sec" data-v="${s}">${s}s</button>`)
+   .join(
+     '',
+   )}<label id="customBox"><input id="custom" aria-label="Custom seconds per question from 2 to 120" inputmode="numeric" autocomplete="off" type="text" maxlength="3" placeholder="Custom" value="${presets(cfg).includes(cfg.sec) ? '' : cfg.sec}"><span>s</span></label></div></div>
  <div class="field"><h3 id="lbl-mode">Timer mode</h3><div class="modes" role="group" aria-labelledby="lbl-mode">${modes.map((m, i) => `<button data-set="mode" data-v="${i}"><span class="modeTitle"><i></i>${m}</span><small>${i ? 'Move on at zero' : 'Finish even after zero'}</small></button>`).join('')}</div></div>
  </section>
  <aside class="console"><div class="visor"><div class="station"><div class="overline">${icon('target', 17)} Session preview</div><div class="flag" aria-hidden="true"></div></div>
@@ -208,6 +305,13 @@ function setup() {
  </div>
  <div class="bottomInfo"><span>${icon('list', 18)}<span id="example"></span></span><button class="link" id="guide">How it works</button></div>`,
   );
+  if (seq) {
+    el('pattern').onchange = () => {
+      cfg.pattern = Number(el('pattern').value);
+      updateSetup();
+    };
+    el('patternGuide').onclick = guidePatterns;
+  }
   app.querySelectorAll('[data-set]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -234,7 +338,7 @@ function setup() {
   };
   el('custom').onblur = () => {
     const v = Number(el('custom').value);
-    if (v >= 2 && v <= 120 && [5, 8, 12, 20].includes(v)) el('custom').value = '';
+    if (presets(cfg).includes(v)) el('custom').value = '';
     updateSetup();
   };
   el('guide').onclick = () => el('help').click();
@@ -244,7 +348,8 @@ function setup() {
   updateSetup();
 }
 function updateSetup() {
-  el('hints').hidden = cfg.level !== 3;
+  const seq = cfg.topic === 3;
+  el('hints').hidden = !seq && cfg.level !== 3;
   el('hints').setAttribute('aria-pressed', String(cfg.hints));
   el('hints').querySelector('span').textContent = cfg.hints ? 'Hints on' : 'Hints off';
   const custom = el('custom').value;
@@ -267,6 +372,31 @@ function updateSetup() {
   const secs = cfg.n * cfg.sec;
   el('duration').textContent =
     (secs >= 60 ? Math.floor(secs / 60) + 'm ' : '') + (secs % 60 ? (secs % 60) + 's' : '');
+  if (seq) {
+    el('pattern').value = String(cfg.pattern);
+    const sample = el('sampleTerms');
+    const key = cfg.pattern + '/' + cfg.level;
+    if (sample.dataset.key !== key) {
+      const item = sequenceProblem(
+        cfg.level,
+        cfg.pattern < 0 ? Math.floor(Math.random() * patterns.length) : cfg.pattern,
+      );
+      sample.dataset.key = key;
+      sample.innerHTML = termStrip(item);
+      el('showExample').onclick = () =>
+        modal(
+          'Sample solution',
+          `<h3>${E(item.tag)}</h3>${termStrip(item, true)}<p>${E(item.why)}</p>`,
+        );
+    }
+    el('example').textContent = bad
+      ? 'Choose between 2 and 120 seconds.'
+      : cfg.pattern < 0
+        ? 'All 8 patterns in shuffled order.'
+        : 'Practise one pattern with fresh numbers.';
+    write('sequences.v1', cfg);
+    return;
+  }
   const ex = [
     ['76 × 49', '318 × 47', '417 × 56 − 173', '37 × 19'],
     ['37.5% of 184', '31.25% of 376', '21.875% of 488', '37.5% of 80'],

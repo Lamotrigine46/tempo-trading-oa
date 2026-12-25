@@ -9,10 +9,10 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const scripts = [];
 const html = read('index.html')
   .replace(
-    /<link\s+rel="stylesheet"\s+href="(public\/css\/[\w.-]+)"\s*\/?>/g,
+    /<link\s+rel="stylesheet"\s+href="(public\/css\/[\w.-]+)(?:\?v=[\d.]+)?"\s*\/?>/g,
     (_, path) => '<style>\n' + read(path) + '\n</style>',
   )
-  .replace(/<script\s+src="(public\/js\/[\w.-]+)"\s*><\/script>/g, (_, path) => {
+  .replace(/<script\s+src="(public\/js\/[\w.-]+)(?:\?v=[\d.]+)?"\s*><\/script>/g, (_, path) => {
     scripts.push(path);
     const source = read(path);
     assert.doesNotMatch(source, /<\/script/i, 'The script contains a closing HTML tag');

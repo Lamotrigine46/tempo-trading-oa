@@ -1,6 +1,6 @@
-# Tempo · Mental maths for trading OAs
+# Tempo · Mental maths and number sequences for trading OAs
 
-[**Practise in your browser**](https://lamotrigine46.github.io/tempo-trading-oa/) · [Offline app (ZIP)](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.1.0.zip) · [Drill guide](docs/drill-guide.md) · [中文说明](docs/README.zh-CN.md)
+[**Mental maths**](https://lamotrigine46.github.io/tempo-trading-oa/#maths) · [**Sequences**](https://lamotrigine46.github.io/tempo-trading-oa/#sequences) · [Offline app (ZIP)](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.2.0.zip) · [中文说明](docs/README.zh-CN.md)
 
 ![Tempo example. The answer to 87 times 49 is 4,263. Finishing in 7.2 seconds against a five-second target counts as correct but late.](docs/tempo.svg)
 
@@ -10,14 +10,22 @@ Tempo times each answer, shows where the seconds went and lets you retry the que
 
 ## Try your first 10 questions
 
-1. Open the [practice page](https://lamotrigine46.github.io/tempo-trading-oa/). To practise offline, download the ZIP above, extract `Tempo.html` and double-click it. That one file contains the whole app.
-2. Start with the defaults of **Mixed · Core · 10 questions · 20s · Pace check**. That gives you a target of **3m 20s**. You can keep working past zero.
+1. Pick [Mental maths](https://lamotrigine46.github.io/tempo-trading-oa/#maths) or [Sequences](https://lamotrigine46.github.io/tempo-trading-oa/#sequences). To practise offline, extract the ZIP above and open `Tempo.html`. That one file contains both.
+2. Try a mixed set on **Core · 10 questions · 20s · Pace check**. That gives you a target of **3m 20s**. You can keep working past zero.
 3. Press **Enter** to start. After the three-second countdown, type each answer and press **Enter** to submit. Press **S** to skip.
 4. Open a bar on the review chart to see the question, your answer and a mental shortcut. Select **Retry missed & late** to revisit those questions or **Fresh questions** to test the method on new numbers.
 
-**New in v1.1.0** · Core offers a short hint under each question. For **37 × 19**, the hint suggests using **19 = 20 − 1**. You still do the calculation. Hints start on and you can turn them off next to **Difficulty** before starting a set. Hard now uses friendlier numbers for decimal division, fractions and ratios.
+## New in v1.2.0 · Sequences
 
-If you used v1.0 on the same site and browser, your saved sessions keep their original levels. The first time you open v1.1, Tempo keeps your previous focus and starts you on Core with the new timer settings.
+Find the missing number in **4, 20, 44, 80, ?, 215**. The gaps are 16, 24 and 36. Each is 1½ times the previous gap, so add 54 to 80 and enter **134**. Check your rule against the last term. The next gap is 81, and 134 + 81 = 215.
+
+Choose **Mixed patterns** to practise recognising all eight patterns, or pick one from the **Pattern** menu. Before starting the clock, try the sample and select **Show solution**. Hints are optional at every sequence difficulty.
+
+After the set, use **By pattern** to find a weak spot. **Drill** gives you ten fresh questions on that pattern. [See all eight patterns with worked examples](docs/sequences.md).
+
+## Mental maths
+
+On **Core**, a short hint suggests the first calculation. For **37 × 19**, try **19 = 20 − 1**. You can turn hints off next to **Difficulty** before starting a set.
 
 ### Choose a difficulty
 
@@ -29,15 +37,6 @@ If you used v1.0 on the same site and browser, your saved sessions keep their or
 | **Expert** | Tackle longer expressions, less familiar fractions and weighted averages with a missing price. |
 
 Try a second Core set with hints off. If you can still finish most questions on time, move up one level or shorten the timer. Changing one setting at a time makes it easier to see what helped.
-
-## Two ways to use the clock
-
-| Mode | What happens at zero | When to use it |
-| --- | --- | --- |
-| **Pace check** | The clock turns red and counts up. You can finish and earn credit for a late correct answer. | Measure your baseline or learn a shortcut. |
-| **Hard stop** | The current question times out. An unsubmitted answer earns no credit and the next question appears automatically. | Practise committing to an answer under time pressure. |
-
-Choose **10, 20, 40 or 60 questions**. Set **5, 8, 12 or 20 seconds** per question, or enter a custom target from **2 to 120 seconds**. Both timer modes work at every difficulty.
 
 ### What can I practise?
 
@@ -60,7 +59,16 @@ Choose **10, 20, 40 or 60 questions**. Set **5, 8, 12 or 20 seconds** per questi
 
 </details>
 
-### Answer formats
+## Two ways to use the clock
+
+| Mode | What happens at zero | When to use it |
+| --- | --- | --- |
+| **Pace check** | The clock turns red and counts up. You can finish and earn credit for a late correct answer. | Measure your baseline or learn a shortcut. |
+| **Hard stop** | The current question times out. An unsubmitted answer earns no credit and the next question appears automatically. | Practise committing to an answer under time pressure. |
+
+Choose **10, 20, 40 or 60 questions**. Mental maths offers 5, 8, 12 and 20 seconds per question. Sequences offers 10, 15, 20 and 30 seconds. Both accept a custom target from **2 to 120 seconds** and either timer mode at every difficulty.
+
+## Answer formats
 
 | If the result is… | Type |
 | --- | --- |
@@ -116,13 +124,14 @@ The second command builds `dist/Tempo.html`, a portable offline copy with its st
 | [index.html](index.html) and [tempo.css](public/css/tempo.css) | Page structure, responsive layout and clock styling |
 | [core-drill.js](public/js/core-drill.js) | Short Core questions, optional hints and worked solutions |
 | [arithmetic.js](public/js/arithmetic.js) and [percentages.js](public/js/percentages.js) | Generators and worked solutions for Hard, Advanced and Expert |
+| [sequences.js](public/js/sequences.js) | Eight number patterns with hints and worked solutions at all four levels |
 | [core.js](public/js/core.js) | Mixed question selection, exact fraction comparison, deadline checks and scoring |
 | [setup.js](public/js/setup.js) | Settings, SVG dial, optional sound and browser storage |
 | [session.js](public/js/session.js) | Countdown, input, question transitions and elapsed time using `performance.now()` |
 | [review.js](public/js/review.js) | Results, chart, retry selection, history and summary export |
 | [test/](test/) | Reproducible checks of generated answers, input parsing, deadlines and scoring |
 
-The generator tests independently solve 8,000 seeded prompts across four levels. They read the numbers and operators from the displayed question, so a generator that prints the wrong quantity can fail even if its internal calculation is consistent. [GitHub Actions](.github/workflows/check.yml) runs the tests and builds the offline file on pushes and pull requests.
+The mental maths tests independently solve 8,000 seeded prompts across four levels. They read the numbers and operators from the displayed question, so a generator that prints the wrong quantity can fail even if its internal calculation is consistent. The sequence tests check the pattern across the completed series, including the terms after the gap. [GitHub Actions](.github/workflows/check.yml) runs the tests and builds the offline file on pushes and pull requests.
 
 ## Contribute
 

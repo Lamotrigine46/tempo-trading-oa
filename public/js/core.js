@@ -10,21 +10,27 @@ function shuffled(a) {
   }
   return b;
 }
-// Draw each template once per topic before reshuffling. Mixed runs balance the two topics.
+// Each group owns a shuffled deck. Mixed maths stays separate from sequence practice.
 function build(c) {
-  const types = [[], []],
+  const types = [[], [], []],
     who =
       c.topic === 0
         ? shuffled(Array.from({ length: c.n }, (_, i) => i % 2))
         : Array(c.n).fill(c.topic - 1);
   const seen = new Set();
   return who.map((i) => {
-    if (!types[i].length) types[i] = shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    if (!types[i].length) {
+      const count = i === 2 ? 8 : 10;
+      types[i] =
+        i === 2 && Number.isInteger(c.pattern) && c.pattern >= 0 && c.pattern < count
+          ? [c.pattern]
+          : shuffled(Array.from({ length: count }, (_, id) => id));
+    }
     const t = types[i].pop();
     let result,
       tries = 0;
     do {
-      result = (i ? pctProblem : multiProblem)(c.level, t);
+      result = i === 2 ? sequenceProblem(c.level, t) : (i ? pctProblem : multiProblem)(c.level, t);
     } while (seen.has(result.q) && ++tries < 100);
     seen.add(result.q);
     return { ...result, group: i, type: t };

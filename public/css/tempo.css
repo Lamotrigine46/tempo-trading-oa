@@ -1759,3 +1759,253 @@ dialog textarea {
     margin-bottom: 10px;
   }
 }
+
+/* Sequence setup and live terms */
+.patternHeading {
+  margin-bottom: 9px;
+}
+.patternHeading h3 {
+  margin: 0;
+}
+.patternHeading .link,
+.exampleBox .link {
+  font-size: 0.89rem;
+  padding: 0;
+  gap: 6px;
+}
+.patternSelect {
+  position: relative;
+  color: var(--blue);
+}
+.patternSelect svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.patternSelect svg:last-child {
+  right: 16px;
+  left: auto;
+}
+#pattern {
+  appearance: none;
+  width: 100%;
+  height: 46px;
+  padding: 0 42px 0 46px;
+  border: 1.5px solid #4b56ec;
+  border-radius: 11px;
+  color: #2b39c9;
+  background: #f0f2ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#pattern option {
+  background: white;
+  color: var(--ink);
+}
+#pattern:focus-visible {
+  outline: 3px solid #8492f9;
+  outline-offset: 3px;
+}
+.exampleBox {
+  width: calc((100% - 26px) / 2.4);
+  padding-inline: 8px;
+}
+.exampleBox .overline {
+  color: var(--mute);
+  font-size: 0.74rem;
+}
+#sampleTerms,
+.question.sequence {
+  container-type: inline-size;
+}
+.terms {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 630;
+  line-height: 1.9;
+  word-spacing: 0.47em;
+  text-wrap: balance;
+}
+.terms span {
+  display: inline-block;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.terms .gap {
+  padding: 0 0.34em;
+  min-width: 1.45em;
+  text-align: center;
+  color: var(--blue);
+  border: 1.5px dashed #7482f8;
+  background: var(--soft);
+  border-radius: 0.35em;
+}
+#sampleTerms .terms {
+  margin-top: 4px;
+  font-size: clamp(1rem, calc(100cqi / var(--measure)), 1.35rem);
+}
+.sequencePrompt {
+  color: var(--mute);
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.question.sequence {
+  min-height: 1.8em;
+  margin-bottom: 16px;
+}
+.sequence .terms {
+  font-size: clamp(1.25rem, calc(100cqi / var(--measure)), 2.3rem);
+  width: 100%;
+}
+.terms.solved {
+  font-size: 1.1rem;
+  margin: 10px 0 13px;
+  color: var(--ink);
+}
+.solved .gap {
+  background: #def7ef;
+  color: #046550;
+  border: 1px solid #b6e6d8;
+}
+.patternReport {
+  padding: 6px 24px;
+}
+.patternReport table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.patternReport th {
+  font-weight: 570;
+}
+.patternReport th:first-child {
+  text-align: left;
+}
+.patternReport thead th {
+  color: var(--mute);
+  font-size: 0.87rem;
+  padding-block: 11px;
+}
+.patternReport tbody tr {
+  border-top: 1px solid var(--border);
+}
+.patternReport td {
+  padding: 8px 0;
+}
+.patternReport td:last-child {
+  width: 15%;
+}
+.patternReport button {
+  padding: 8px 16px;
+  font-size: 0.88rem;
+}
+@media (max-width: 850px) {
+  .sequencePrompt {
+    text-align: center;
+  }
+  .sequenceHeading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+  .sequenceHeading p {
+    display: none;
+  }
+  .exampleBox {
+    padding: 0;
+    width: auto;
+  }
+  #sampleTerms .terms {
+    margin-top: 0;
+    font-size: clamp(0.97rem, calc(100cqi / var(--measure)), 1.12rem);
+  }
+  .question.sequence {
+    min-height: 2em;
+  }
+}
+@media (max-width: 600px) {
+  .head:has(nav:not([hidden])) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 9px;
+  }
+  .head nav {
+    width: 100%;
+    order: 1;
+    margin: 3px 0 0;
+    height: 43px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  nav button {
+    font-size: 0.935rem;
+    padding: 0 4px;
+  }
+  #pattern {
+    height: 42px;
+    font-size: 0.94rem;
+  }
+  .sequenceHeading {
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .setup:has(#pattern) {
+    padding-top: 14px;
+  }
+  .setup:has(#pattern) .config {
+    gap: 12px;
+    padding-block: 14px;
+  }
+  .setup:has(#pattern) .difficulty .segments {
+    display: flex;
+    gap: 4px;
+  }
+  .setup:has(#pattern) .difficulty .segments button {
+    font-size: clamp(0.77rem, 3.5vw, 0.9rem);
+    padding-inline: 0;
+  }
+  .setup:has(#pattern) .difficulty .segments button:nth-child(3) {
+    flex: 1.38;
+  }
+  .setup:has(#pattern) .difficulty .segments svg {
+    display: none;
+  }
+  .setup:has(#pattern) .console {
+    padding: 12px 14px 16px;
+    gap: 0 8px;
+  }
+  .setup:has(#pattern) .visor .face {
+    max-width: 124px;
+  }
+  .setup:has(#pattern) .launch {
+    margin-top: 5px;
+  }
+  .patternReport {
+    padding: 4px 9px;
+  }
+  .patternReport table,
+  .patternReport thead th {
+    font-size: 0.775rem;
+  }
+  .patternReport table th:first-child {
+    max-width: 7rem;
+  }
+  .patternReport button {
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .reviewHeading .secondary {
+    font-size: 0.81rem;
+  }
+  .sequencePrompt {
+    font-size: 0.91rem;
+    margin: 6px 0 0;
+  }
+}

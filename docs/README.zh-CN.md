@@ -1,26 +1,45 @@
-# Tempo 交易岗限时心算练习
+# Tempo 交易岗限时心算与数列练习
 
-[**在线练习**](https://lamotrigine46.github.io/tempo-trading-oa/) · [离线版 ZIP](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.1.0.zip) · [心算指南与例题](drill-guide.md) · [English](../README.md)
+[**练心算**](https://lamotrigine46.github.io/tempo-trading-oa/#maths) · [**练数列**](https://lamotrigine46.github.io/tempo-trading-oa/#sequences) · [离线版 ZIP](https://lamotrigine46.github.io/tempo-trading-oa/downloads/Tempo-v1.2.0.zip) · [English](../README.md)
 
 准备交易岗在线测评（Trading OA）时，做对一道题和在限时内做对，往往差在一两个计算步骤。Tempo 用英文出题，逐题计时，让你看清哪些题需要换个算法，哪些题只差一点速度。
 
 ## 开始第一轮
 
-点上方的「在线练习」直接开始，无需注册或安装软件。如果想离线使用，下载并解压「离线版 ZIP」，双击里面的 `Tempo.html` 即可。
+从页面顶部选择 **Mental maths**（心算）或 **Sequences**（数列），无需注册或安装软件。如果想离线使用，下载并解压「离线版 ZIP」，双击里面的 `Tempo.html` 即可，两种练习都在里面。
 
-首次打开默认选中 **Mixed · Core · 10 题 · 每题 20 秒 · Pace check**，目标用时共 **3 分 20 秒**。想集中补弱项，可以单练 **Arithmetic**（算术）或 **Fractions & %**（分数与百分比）。
-
-如果之前在同一浏览器和网址用过 v1.0，升级后会保留上次选择的题目类别和已有的练习记录，难度和计时切换到新版默认设置。
+第一轮可以先做混合题，保留 **Core · 10 题 · 每题 20 秒 · Pace check**，目标用时共 **3 分 20 秒**。
 
 - **Pace check** 倒计时归零后仍可作答，看看自己还需要几秒。
 - **Hard stop** 时间一到自动换题，适合熟悉题型后练节奏。
 
 按 **Enter** 开始。倒数 3 秒后，输入整数、小数或精确分数，按 **Enter** 提交，按 **S** 跳过。答案框旁有 % 时，12.5% 就填 `12.5`。计时包含打字时间。
 
-## 怎么选难度
+## 数列怎么练
 
-- **Core** 是 v1.1.0 新增的入门档，题干更短，默认开启 **Hints**。例如遇到 37 × 19，提示会建议把 19 拆成 20 − 1。剩下的两步是 37 × 20 = 740，再减 37，得到 **703**。
-- **Hard** 从这一档开始独立作答。新版降低了小数除法、分数和比例题的计算量。
+在 **Pattern** 菜单选择 **Mixed patterns**，练习自己识别规律。也可以先选一种题型反复练。开始计时前，试着做一下 **Sample** 里的例题，点 **Show solution** 查看解法。数列的四档难度都能开关提示。
+
+| 题型 | 先看哪里 |
+| --- | --- |
+| Constant differences · 等差 | 后一项减前一项，差值是否固定？ |
+| Second differences · 二阶差 | 把相邻差值排成一行，再做一次减法。 |
+| Constant ratios · 等比 | 试试分数倍，例如乘 3/4 或 3/2。 |
+| Alternating operations · 交替运算 | 第一步和第三步是否做了同样的运算？再比较第二步和第四步。 |
+| Odd & even positions · 奇偶拆分 | 把第 1、3、5 项和第 2、4、6 项分开看。 |
+| Geometric differences · 差值成等比 | 比较相邻差值的倍数，求出下一段差后加回原数列。 |
+| Fibonacci variants · 斐波那契变式 | 用第三项减去前两项之和，看看下一组是否也差同一个数。 |
+| Multiply & add · 先乘后加 | 试着把前一项乘一个数，观察与后一项的差是否固定。 |
+
+试一题 **4，20，44，80，？，215**。前三段差值是 16、24、36，每次乘 1.5。下一段差是 54，所以空格填 **80 + 54 = 134**。再用最后一项验算，134 + 81 = 215。
+
+做完看 **By pattern**，点某一行的 **Drill**，就能针对这种规律再做 10 道新题。[查看八种题型的英文例题与解法](sequences.md)。
+
+## 心算怎么选难度
+
+可以单练 **Arithmetic**（算术）或 **Fractions & %**（分数与百分比），也可以选 **Mixed** 混合练习。[查看心算指南与例题](drill-guide.md)。
+
+- **Core** 入门档的题干更短，默认开启 **Hints**。例如遇到 37 × 19，提示会建议把 19 拆成 20 − 1。剩下的两步是 37 × 20 = 740，再减 37，得到 **703**。
+- **Hard** 从这一档开始独立作答，练较大数字的乘法、小数除法、分数和比例。
 - **Advanced** 练多步计算、更细的百分比和英文应用题。
 - **Expert** 练较长的算式、复杂分数和加权均价反推。
 

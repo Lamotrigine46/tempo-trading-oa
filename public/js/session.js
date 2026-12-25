@@ -27,7 +27,7 @@ function launch(settings, arr) {
  <div class="runprogress"><i id="progress"></i></div>
  <div class="board panel"><div class="countin" id="countin"><span class="overline">Get ready</span><b id="count">3</b><span>${c.mode ? 'Auto-advance at zero' : 'Finish even after zero'}</span></div>
  <div class="live hidden" id="live"><div class="clockWrap">${face('clock')}</div>
- <div class="ask"><div class="question" id="question" aria-live="polite"></div>
+ <div class="ask">${c.topic === 3 ? '<div class="sequencePrompt">Find the missing number</div>' : ''}<div class="question" id="question" aria-live="polite"></div>
  <div class="coach" id="coach" hidden><b>Hint</b><span id="cue"></span></div>
  <form id="entry" novalidate><div class="inputline"><div class="inputBox"><input type="text" id="response" aria-label="Answer" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="38" placeholder="Your answer" enterkeyhint="go"><b id="unit"></b></div><button class="mainBtn" id="send">Submit</button></div>
  <div id="entryMsg" role="status"></div></form>
@@ -84,8 +84,14 @@ function ask(r) {
   f.querySelector('.caption').textContent = 'SECONDS LEFT';
   el('counter').textContent = 'Question ' + (ix + 1) + ' of ' + r.items.length;
   el('progress').style.width = (100 * ix) / r.items.length + '%';
-  el('question').className = 'question ' + (q.length > 38 ? 'story' : q.length > 21 ? 'long' : '');
-  el('question').textContent = q;
+  const question = el('question');
+  if (r.item.terms) {
+    question.className = 'question sequence';
+    question.innerHTML = termStrip(r.item);
+  } else {
+    question.className = 'question ' + (q.length > 38 ? 'story' : q.length > 21 ? 'long' : '');
+    question.textContent = q;
+  }
   const hint = (r.c.hints && r.item.hint) || '';
   el('cue').textContent = hint;
   el('coach').hidden = !hint;
@@ -220,6 +226,7 @@ document.addEventListener('keydown', (e) => {
   if (
     view === 'setup' &&
     e.key === 'Enter' &&
+    e.target.tagName !== 'SELECT' &&
     (e.target.tagName !== 'BUTTON' || e.target.dataset.set !== undefined)
   ) {
     e.preventDefault();
